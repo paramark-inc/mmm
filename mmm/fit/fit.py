@@ -157,6 +157,18 @@ def fit_lightweight_mmm(
                         definition["concentration"],
                         definition["rate"],
                     )
+                elif definition["type"] == "beta":
+                    custom_priors[name] = numpyro.distributions.Beta(
+                        definition["concentration1"],
+                        definition["concentration0"],
+                    )
+                else:
+                    # an unknown type used to be skipped silently, so the model fell back to
+                    # the default prior while the log said the custom prior was set
+                    raise ValueError(
+                        f"Custom prior '{name}' has unsupported type '{definition['type']}'. "
+                        "Supported types: halfnormal, normal, uniform, gamma, beta."
+                    )
 
     # remove parameter(s) that we want to write, but don't pass directly to fit()
     del fit_params["model_name"], fit_params["custom_priors"]

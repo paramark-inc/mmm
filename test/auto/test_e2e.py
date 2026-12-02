@@ -1,4 +1,5 @@
 import numpy as np
+import numpyro
 import os
 import tempfile
 import unittest
@@ -14,6 +15,37 @@ class EndToEndTest(unittest.TestCase):
     # This test will fail if attributes in the DataToFit object don't match up with
     # the serialized contents of this file (see notes in test_data_to_fit.py).
     gz_filename = os.path.join(os.path.dirname(__file__), "..", "test_data_to_fit.gz")
+
+    def test_unsupported_custom_prior_type_raises(self):
+        _, config = load_config(self.config_filename)
+        config["custom_priors"] = {"ad_effect_retention_rate": {"type": "lognormal", "scale": 1}}
+        data_to_fit = DataToFit.from_file(self.gz_filename)
+
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            with self.assertRaisesRegex(ValueError, "unsupported type 'lognormal'"):
+                fit_lightweight_mmm(config=config, data_to_fit=data_to_fit, results_dir=tmpdirname)
+
+    def test_beta_custom_prior_reaches_model(self):
+        _, config = load_config(self.config_filename)
+        config["custom_priors"] = {
+            "ad_effect_retention_rate": {"type": "beta", "concentration1": 1, "concentration0": 99}
+        }
+        data_to_fit = DataToFit.from_file(self.gz_filename)
+
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            model = fit_lightweight_mmm(
+                config=config, data_to_fit=data_to_fit, results_dir=tmpdirname
+            )
+
+        prior = model.custom_priors["ad_effect_retention_rate"]
+        self.assertIsInstance(prior, numpyro.distributions.Beta)
+        self.assertEqual(float(prior.concentration1), 1.0)
+        self.assertEqual(float(prior.concentration0), 99.0)
+
+        # loose check that sampling used the prior: Beta(1, 99) has mean 0.01, while the
+        # default Beta(1, 1) gives a posterior mean around 0.4 on this data
+        retention_mean = model.trace["ad_effect_retention_rate"].mean()
+        assert retention_mean < 0.1, f"expected retention mean below 0.1, got: {retention_mean}"
 
     def test_mmm_fit_predict(self):
         _, config = load_config(self.config_filename)
