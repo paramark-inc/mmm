@@ -36,6 +36,8 @@ weekday_seasonality: null
 #     type: normal
 #     loc: 0
 #     scale: 1
+# Supported types: halfnormal (scale), normal (loc, scale), uniform (low, high),
+# gamma (concentration, rate), beta (concentration1, concentration0).
 
 ################################
 # Data handling options

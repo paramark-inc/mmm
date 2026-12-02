@@ -275,8 +275,9 @@ class DataToFit:
         """
 
         half = self.credibility_interval / 2
-        # Rounding to workaround floating number precision issue
-        return (round(0.5 - half, 2), round(0.5 + half, 2))
+        # Rounding to workaround floating number precision issue.  Two decimals turned a 95%
+        # interval into (0.03, 0.97), i.e. 94%; six keeps 0.025 / 0.975 exact.
+        return (round(0.5 - half, 6), round(0.5 + half, 6))
 
     def to_dict(self):
         return {
