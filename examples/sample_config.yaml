@@ -58,7 +58,7 @@ data_rows:
   end_date: 2023-04-27
 
 # Proportion of the dataset to use for training (in-sample), with the remainder
-# used for an out-of-sample test. Defaults to 90% train, 10% test.
+# used for an out-of-sample test. Defaults to 1.0 (no test set).
 train_test_ratio: 0.9
 
 ################################
