@@ -133,6 +133,17 @@ class DataToFitTest(unittest.TestCase):
             [1.8181819],
         )
 
+    def test_get_ci_quantiles_cover_the_configured_interval(self):
+        data_to_fit = DataToFit.from_file(self.gz_filename)
+        for ci, expected in [
+            (0.9, (0.05, 0.95)),
+            (0.95, (0.025, 0.975)),
+            (0.99, (0.005, 0.995)),
+            (0.8, (0.1, 0.9)),
+        ]:
+            data_to_fit.credibility_interval = ci
+            self.assertEqual(data_to_fit.get_ci_quantiles(), expected, ci)
+
     def test_data_to_fit_to_data_frame_from_input_data(self):
         input_data = InputDataTest.generate_test_input_data()
 
