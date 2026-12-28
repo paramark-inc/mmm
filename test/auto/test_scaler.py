@@ -26,3 +26,20 @@ class SerializableScalerTest(unittest.TestCase):
         expected = np.array([2, 0.5])
 
         np.testing.assert_array_equal(transformed, expected)
+
+    def test_serializable_scaler_values_that_cancel_out(self):
+        # one column per feature: sums to zero, all negative, non-negative with a zero, all zero
+        data = np.array(
+            [
+                [-2.0, -1.0, 0.0, 0.0],
+                [2.0, -3.0, 2.0, 0.0],
+                [-1.0, -2.0, 4.0, 0.0],
+                [1.0, -2.0, 6.0, 0.0],
+            ]
+        )
+
+        scaler = SerializableScaler()
+        scaled = scaler.fit_transform(data)
+
+        np.testing.assert_allclose(scaler.divide_by, [1.5, 2.0, 4.0, 1.0])
+        np.testing.assert_allclose(scaled[:, 0], [-2 / 1.5, 2 / 1.5, -1 / 1.5, 1 / 1.5], rtol=1e-6)

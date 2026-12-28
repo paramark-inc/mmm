@@ -21,15 +21,16 @@ class SerializableScaler(CustomScaler):
     @staticmethod
     def _robust_scaling_divide_operation(x):
         """
-        Scaling divide operation that is robust to zero values (unlike jnp.mean).
+        Scaling divide operation that is robust to zero values (unlike jnp.mean) and to values
+        that cancel out, e.g. an extra feature centered on zero.
 
         :param x: array of values
-        :return: sum / count_of_positive_values
+        :return: mean absolute value of the non-zero values
         """
         # special case when all rows are zero so that we don't divide by zero.  We could use
         # any value here, since the numerators will all be zero, so we use 1.
-        n_elements_gt_zero = (x > 0).sum()
-        return jnp.where(n_elements_gt_zero > 0, x.sum() / n_elements_gt_zero, 1)
+        n_nonzero_elements = (x != 0).sum()
+        return jnp.where(n_nonzero_elements > 0, jnp.abs(x).sum() / n_nonzero_elements, 1)
 
     def to_dict(self):
         if not hasattr(self, "divide_by") or not hasattr(self, "multiply_by"):
